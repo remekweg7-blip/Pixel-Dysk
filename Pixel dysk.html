@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Dysk - Darmowy hosting plików z symulacją serwera</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Frutiger Aero Design System */
+        body {
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 50%, #C6E2FF 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Glass morphism effect */
+        .glass {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.3) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+        
+        .glass-heavy {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.6) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2),
+                        inset 0 1px 3px rgba(255, 255, 255, 0.6);
+        }
+        
+        /* Glossy buttons */
+        .btn-glossy {
+            background: linear-gradient(180deg, #4FC3F7 0%, #29B6F6 50%, #0288D1 100%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+                        inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-glossy:hover {
+            background: linear-gradient(180deg, #64D8FB 0%, #4FC3F7 50%, #29B6F6 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+        
+        .btn-glossy-green {
+            background: linear-gradient(180deg, #81C784 0%, #66BB6A 50%, #4CAF50 100%);
+        }
+        
+        .btn-glossy-green:hover {
+            background: linear-gradient(180deg, #A5D6A7 0%, #81C784 50%, #66BB6A 100%);
+        }
+        
+        /* Aurora background animation */
+        @keyframes aurora {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .aurora-bg {
+            background: linear-gradient(-45deg, #E3F2FD, #BBDEFB, #90CAF9, #64B5F6, #42A5F5);
+            background-size: 400% 400%;
+            animation: aurora 15s ease infinite;
+        }
+        
+        /* Folder and file icons with glow */
+        .folder-icon { 
+            color: #FFD54F;
+            filter: drop-shadow(0 0 3px rgba(255, 193, 7, 0.5));
+        }
+        
+        .file-icon { 
+            color: #64B5F6;
+            filter: drop-shadow(0 0 3px rgba(33, 150, 243, 0.5));
+        }
+        
+        /* Progress bar with glossy effect */
+        .progress-bar {
+            transition: width 0.3s ease;
+            background: linear-gradient(180deg, #81C784 0%, #66BB6A 50%, #4CAF50 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5),
+                        0 0 5px rgba(76, 175, 80, 0.5);
+        }
+        
+        /* Modal with blur background */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.6) 100%);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Breadcrumb styling */
+        .breadcrumb::after {
+            content: 'bb';
+            margin: 0 8px;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: bold;
+        }
+        
+        .breadcrumb:last-child::after {
+            content: '';
+        }
+        
+        /* Auth container with Vista-style gradient */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at center top, #87CEEB 0%, #4A90E2 50%, #2E5CB8 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveGrid 20s linear infinite;
+        }
+        
+        @keyframes moveGrid {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* Input fields with inner shadow */
+        input[type="text"], input[type="email"], input[type="password"] {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 136, 204, 0.3);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus {
+            background: rgba(255, 255, 255, 1);
+            border-color: #29B6F6;
+            box-shadow: 0 0 0 3px rgba(41, 182, 246, 0.1),
+                        inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Hover effects with glow */
+        .hover-glow {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-glow:hover {
+            box-shadow: 0 0 20px rgba(41, 182, 246, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* Sidebar items with Vista-style hover */
+        .sidebar-item {
+            background: linear-gradient(180deg, transparent, transparent);
+            transition: all 0.3s ease;
+            border-radius: 6px;
+        }
+        
+        .sidebar-item:hover {
+            background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 100%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+        
+        /* Header with Aero glass effect */
+        .header-aero {
+            background: linear-gradient(180deg, rgba(41, 182, 246, 0.9) 0%, rgba(33, 150, 243, 0.8) 100%);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Card hover effect */
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #64B5F6 0%, #42A5F5 100%);
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #90CAF9 0%, #64B5F6 100%);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Bubble animation */
+        @keyframes bubble {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateY(-20px) scale(1.1);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 0.7;
+            }
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.2));
+            animation: bubble 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="aurora-bg">
+    <!-- Login/Register Screen -->
+    <div id="authScreen" class="auth-container">
+        <!-- dekoracyjne bąbelki -->
+        <div class="bubble" style="width:160px;height:160px;left:5%;top:10%;animation-delay:0s;"></div>
+        <div class="bubble" style="width:220px;height:220px;right:0;bottom:5%;animation-delay:1.2s;"></div>
+        <div class="bubble" style="width:120px;height:120px;left:50%;bottom:15%;animation-delay:2s;"></div>
+        <div class="glass-heavy rounded-2xl p-8 w-full max-w-md card-hover relative z-10">
+            <!-- Login Form -->
+            <div id="loginForm">
+                <div class="text-center mb-6">
+                    <i class="fas fa-cloud-upload-alt text-5xl text-green-600 mb-2"></i>
+                    <h2 class="text-2xl font-bold text-gray-800">Pixel Dysk</h2>
+                    <p class="text-gray-600">Zaloguj się do swojego konta</p>
+                </div>
+                
+                <form onsubmit="handleLogin(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            <i class="fas fa-user mr-1"></i> Nazwa użytkownika
+                        </label>
+                        <input type="text" id="loginUsername" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-green-500"
+                               placeholder="Wprowadź nazwę użytkownika">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            <i class="fas fa-lock mr-1"></i> Hasło
+                        </label>
+                        <input type="password" id="loginPassword" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-green-500"
+                               placeholder="Wprowadź hasło">
+                    </div>
+                    
+                    <div id="loginError" class="mb-4 p-3 bg-red-100 text-red-700 rounded hidden">
+                        <i class="fas fa-exclamation-circle mr-1"></i>
+                        <span id="loginErrorText"></span>
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full btn-glossy text-white font-bold py-3 px-4 rounded-lg">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Zaloguj się
+                    </button>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p class="text-gray-600">
+                        Nie masz konta? 
+                        <button onclick="showRegisterForm()" class="text-green-600 hover:text-green-700 font-semibold">
+                            Zarejestruj się
+                        </button>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="registerForm" class="hidden">
+                <div class="text-center mb-6">
+                    <i class="fas fa-cloud-upload-alt text-5xl text-green-600 mb-2"></i>
+                    <h2 class="text-2xl font-bold text-gray-800">Pixel Dysk</h2>
+                    <p class="text-gray-600">Utwórz nowe konto</p>
+                </div>
+                
+                <form onsubmit="handleRegister(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            <i class="fas fa-user mr-1"></i> Nazwa użytkownika
+                        </label>
+                        <input type="text" id="registerUsername" required minlength="3"
+                               class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-green-500"
+                               placeholder="Minimum 3 znaki">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            <i class="fas fa-envelope mr-1"></i> Email
+                        </label>
+                        <input type="email" id="registerEmail" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-green-500"
+                               placeholder="twoj@email.com">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            <i class="fas fa-lock mr-1"></i> Hasło
+                        </label>
+                        <input type="password" id="registerPassword" required minlength="6"
+                               class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-green-500"
+                               placeholder="Minimum 6 znaków">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            <i class="fas fa-lock mr-1"></i> Potwierdź hasło
+                        </label>
+                        <input type="password" id="registerPasswordConfirm" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-green-500"
+                               placeholder="Powtórz hasło">
+                    </div>
+                    
+                    <div id="registerError" class="mb-4 p-3 bg-red-100 text-red-700 rounded hidden">
+                        <i class="fas fa-exclamation-circle mr-1"></i>
+                        <span id="registerErrorText"></span>
+                    </div>
+                    
+                    <div id="registerSuccess" class="mb-4 p-3 bg-green-100 text-green-700 rounded hidden">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        <span>Konto zostało utworzone! Możesz się teraz zalogować.</span>
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full bg-green-600 text-white font-bold py-2 px-4 rounded hover:bg-green-700 transition duration-200">
+                        <i class="fas fa-user-plus mr-2"></i> Zarejestruj się
+                    </button>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p class="text-gray-600">
+                        Masz już konto? 
+                        <button onclick="showLoginForm()" class="text-green-600 hover:text-green-700 font-semibold">
+                            Zaloguj się
+                        </button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Main Application (hidden initially) -->
+    <div id="mainApp" class="hidden">
+    <!-- Header -->
+    <header class="header-aero text-white sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-cloud-upload-alt text-3xl"></i>
+                    <h1 class="text-2xl font-bold">Pixel Dysk</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm">
+                        <i class="fas fa-database"></i>
+                        <span id="storageInfo">0 MB / 100 MB</span>
+                    </div>
+                    <div class="relative">
+                        <button onclick="toggleUserDropdown()" class="flex items-center space-x-2 bg-green-800 px-4 py-2 rounded hover:bg-green-900">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="username">Gość</span>
+                            <i class="fas fa-chevron-down text-xs ml-1"></i>
+                        </button>
+                        <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg z-50">
+                            <div class="py-2">
+                                <div class="px-4 py-2 border-b">
+                                    <p class="text-sm font-semibold text-gray-700" id="userEmail">user@example.com</p>
+                                </div>
+                                <button onclick="logout()" class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm text-red-600">
+                                    <i class="fas fa-sign-out-alt mr-2"></i> Wyloguj
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="glass rounded-lg p-4">
+                    <h3 class="font-semibold mb-4 text-gray-700">Menu</h3>
+                    <nav class="space-y-2">
+                        <button onclick="showView('files')" class="w-full text-left px-3 py-2 rounded hover:bg-green-50 text-gray-700">
+                            <i class="fas fa-folder mr-2"></i> Moje pliki
+                        </button>
+                        <button onclick="showView('upload')" class="w-full text-left px-3 py-2 rounded hover:bg-green-50 text-gray-700">
+                            <i class="fas fa-upload mr-2"></i> Prześlij pliki
+                        </button>
+                        <button onclick="showView('shared')" class="w-full text-left px-3 py-2 rounded hover:bg-green-50 text-gray-700">
+                            <i class="fas fa-share-alt mr-2"></i> Udostępnione
+                        </button>
+                        <button onclick="showView('trash')" class="w-full text-left px-3 py-2 rounded hover:bg-green-50 text-gray-700">
+                            <i class="fas fa-trash mr-2"></i> Kosz
+                        </button>
+                    </nav>
+                </div>
+                <div class="glass rounded-lg p-4 mt-4">
+                    <h3 class="font-semibold mb-4 text-gray-700">Statystyki</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Pliki:</span>
+                            <span id="fileCount" class="font-semibold">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Foldery:</span>
+                            <span id="folderCount" class="font-semibold">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Pobrań:</span>
+                            <span id="downloadCount" class="font-semibold">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Main Panel -->
+            <div class="lg:col-span-3">
+                <!-- Breadcrumb -->
+                <div class="glass rounded-lg p-4 mb-4">
+                    <div class="flex items-center justify-between">
+                        <div id="breadcrumb" class="flex items-center text-sm">
+                            <span class="breadcrumb cursor-pointer hover:text-green-600" onclick="navigateToFolder('/')">
+                                <i class="fas fa-home"></i> Główny
+                            </span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="createNewFolder()" class="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700">
+                                <i class="fas fa-folder-plus"></i> Nowy folder
+                            </button>
+                            <button onclick="document.getElementById('fileInput').click()" class="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">
+                                <i class="fas fa-file-upload"></i> Prześlij
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- File List View -->
+                <div id="filesView" class="glass rounded-lg">
+                    <div class="p-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-semibold text-gray-700">Moje pliki</h2>
+                            <div class="flex space-x-2">
+                                <button onclick="setViewMode('grid')" class="p-2 hover:bg-gray-100 rounded">
+                                    <i class="fas fa-th-large"></i>
+                                </button>
+                                <button onclick="setViewMode('list')" class="p-2 hover:bg-gray-100 rounded">
+                                    <i class="fas fa-list"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="fileList" class="grid grid-cols-1 gap-2">
+                            <!-- Files will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+                <!-- Upload View -->
+                <div id="uploadView" class="glass rounded-lg p-6 hidden">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Prześlij pliki</h2>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center bg-white bg-opacity-50">
+                        <i class="fas fa-cloud-upload-alt text-6xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600 mb-2">Przeciągnij pliki tutaj lub</p>
+                        <button onclick="document.getElementById('fileInput').click()" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+                            Wybierz pliki
+                        </button>
+                        <input type="file" id="fileInput" multiple class="hidden" onchange="handleFileSelect(event)">
+                    </div>
+                    <div id="uploadProgress" class="mt-4 space-y-2"></div>
+                </div>
+                <!-- Shared View -->
+                <div id="sharedView" class="glass rounded-lg p-6 hidden">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Udostępnione pliki</h2>
+                    <div id="sharedList" class="space-y-2">
+                        <!-- Shared files will be displayed here -->
+                    </div>
+                </div>
+                <!-- Trash View -->
+                <div id="trashView" class="glass rounded-lg p-6 hidden">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Kosz</h2>
+                    <div class="mb-4">
+                        <button onclick="emptyTrash()" class="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700">
+                            <i class="fas fa-trash-alt"></i> Opróżnij kosz
+                        </button>
+                    </div>
+                    <div id="trashList" class="space-y-2">
+                        <!-- Deleted files will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- File Context Menu -->
+    <div id="contextMenu" class="hidden fixed bg-white shadow-lg rounded-lg py-2 z-50 border border-gray-200">
+        <button onclick="downloadFile()" class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">
+            <i class="fas fa-download mr-2"></i> Pobierz
+        </button>
+        <button onclick="shareFile()" class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">
+            <i class="fas fa-share mr-2"></i> Udostępnij
+        </button>
+        <button onclick="renameFile()" class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">
+            <i class="fas fa-edit mr-2"></i> Zmień nazwę
+        </button>
+        <button onclick="moveToTrash()" class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm text-red-600">
+            <i class="fas fa-trash mr-2"></i> Usuń
+        </button>
+    </div>
+    <!-- Share Modal -->
+    <div id="shareModal" class="modal">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold mb-4">Udostępnij plik</h3>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Link do udostępnienia:</label>
+                <div class="flex">
+                    <input id="shareLink" type="text" readonly class="flex-1 px-3 py-2 border border-gray-300 rounded-l" value="">
+                    <button onclick="copyShareLink()" class="px-4 py-2 bg-green-600 text-white rounded-r hover:bg-green-700">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button onclick="closeShareModal()" class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400">
+                    Zamknij
+                </button>
+            </div>
+        </div>
+    </div>
+    </div> <!-- End of mainApp -->
+    <script>
+        // User management
+        let users = {};
+        let currentUser = null;
+        
+        // Data storage
+        let fileSystem = {
+            '/': {
+                type: 'folder',
+                children: {}
+            }
+        };
+        let currentPath = '/';
+        let trash = [];
+        let sharedFiles = [];
+        let selectedFile = null;
+        let viewMode = 'list';
+        let totalStorage = 0;
+        const maxStorage = Infinity; // Brak limitu
+        let stats = {
+            downloads: 0,
+            uploads: 0
+        };
+        // Authentication functions
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+            const errorText = document.getElementById('loginErrorText');
+            
+            // Load users from localStorage
+            const savedUsers = localStorage.getItem('chomikUsers');
+            if (savedUsers) {
+                users = JSON.parse(savedUsers);
+            }
+            
+            if (users[username] && users[username].password === btoa(password)) {
+                // Successful login
+                currentUser = username;
+                localStorage.setItem('currentUser', username);
+                
+                // Load user's data
+                loadUserData(username);
+                
+                // Show main app
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('username').textContent = username;
+                document.getElementById('userEmail').textContent = users[username].email;
+                
+                errorDiv.classList.add('hidden');
+                updateFileList();
+                updateStats();
+            } else {
+                // Failed login
+                errorText.textContent = 'Nieprawidłowa nazwa użytkownika lub hasło';
+                errorDiv.classList.remove('hidden');
+            }
+        }
+        
+        function handleRegister(event) {
+            event.preventDefault();
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const passwordConfirm = document.getElementById('registerPasswordConfirm').value;
+            const errorDiv = document.getElementById('registerError');
+            const errorText = document.getElementById('registerErrorText');
+            const successDiv = document.getElementById('registerSuccess');
+            
+            // Load users from localStorage
+            const savedUsers = localStorage.getItem('chomikUsers');
+            if (savedUsers) {
+                users = JSON.parse(savedUsers);
+            }
+            
+            // Validation
+            if (password !== passwordConfirm) {
+                errorText.textContent = 'Hasła nie są identyczne';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+            
+            if (users[username]) {
+                errorText.textContent = 'Użytkownik o tej nazwie już istnieje';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+            
+            // Register new user
+            users[username] = {
+                email: email,
+                password: btoa(password),
+                created: new Date().toISOString()
+            };
+            
+            // Initialize user's file system
+            const userFileSystem = {
+                '/': {
+                    type: 'folder',
+                    children: {}
+                }
+            };
+            
+            localStorage.setItem('chomikUsers', JSON.stringify(users));
+            localStorage.setItem(`chomikFS_${username}`, JSON.stringify(userFileSystem));
+            localStorage.setItem(`chomikTrash_${username}`, JSON.stringify([]));
+            localStorage.setItem(`chomikShared_${username}`, JSON.stringify([]));
+            localStorage.setItem(`chomikStats_${username}`, JSON.stringify({ downloads: 0, uploads: 0 }));
+            localStorage.setItem(`chomikStorage_${username}`, '0');
+            
+            // Show success message
+            errorDiv.classList.add('hidden');
+            successDiv.classList.remove('hidden');
+            
+            // Clear form
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerEmail').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('registerPasswordConfirm').value = '';
+            
+            // Switch to login after 2 seconds
+            setTimeout(() => {
+                showLoginForm();
+                successDiv.classList.add('hidden');
+            }, 2000);
+        }
+        
+        function showLoginForm() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+        }
+        
+        function showRegisterForm() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+        }
+        
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('hidden');
+            
+            // Close dropdown when clicking outside
+            if (!dropdown.classList.contains('hidden')) {
+                setTimeout(() => {
+                    document.addEventListener('click', closeDropdownOutside);
+                }, 100);
+            }
+        }
+        
+        function closeDropdownOutside(event) {
+            const dropdown = document.getElementById('userDropdown');
+            if (!event.target.closest('#userDropdown') && !event.target.closest('button[onclick="toggleUserDropdown()"]')) {
+                dropdown.classList.add('hidden');
+                document.removeEventListener('click', closeDropdownOutside);
+            }
+        }
+        
+        function logout() {
+            // Save current user's data
+            if (currentUser) {
+                saveUserData(currentUser);
+            }
+            
+            // Clear current session
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            
+            // Reset to empty state
+            fileSystem = {
+                '/': {
+                    type: 'folder',
+                    children: {}
+                }
+            };
+            trash = [];
+            sharedFiles = [];
+            stats = { downloads: 0, uploads: 0 };
+            totalStorage = 0;
+            currentPath = '/';
+            
+            // Show login screen
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('userDropdown').classList.add('hidden');
+            
+            // Clear login form
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+        
+        function loadUserData(username) {
+            const savedFileSystem = localStorage.getItem(`chomikFS_${username}`);
+            const savedTrash = localStorage.getItem(`chomikTrash_${username}`);
+            const savedShared = localStorage.getItem(`chomikShared_${username}`);
+            const savedStats = localStorage.getItem(`chomikStats_${username}`);
+            const savedStorage = localStorage.getItem(`chomikStorage_${username}`);
+            
+            if (savedFileSystem) fileSystem = JSON.parse(savedFileSystem);
+            else fileSystem = { '/': { type: 'folder', children: {} } };
+            
+            if (savedTrash) trash = JSON.parse(savedTrash);
+            else trash = [];
+            
+            if (savedShared) sharedFiles = JSON.parse(savedShared);
+            else sharedFiles = [];
+            
+            if (savedStats) stats = JSON.parse(savedStats);
+            else stats = { downloads: 0, uploads: 0 };
+            
+            if (savedStorage) totalStorage = parseInt(savedStorage);
+            else totalStorage = 0;
+        }
+        
+        function saveUserData(username) {
+            localStorage.setItem(`chomikFS_${username}`, JSON.stringify(fileSystem));
+            localStorage.setItem(`chomikTrash_${username}`, JSON.stringify(trash));
+            localStorage.setItem(`chomikShared_${username}`, JSON.stringify(sharedFiles));
+            localStorage.setItem(`chomikStats_${username}`, JSON.stringify(stats));
+            localStorage.setItem(`chomikStorage_${username}`, totalStorage.toString());
+        }
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                const savedUsers = localStorage.getItem('chomikUsers');
+                if (savedUsers) {
+                    users = JSON.parse(savedUsers);
+                    if (users[savedUser]) {
+                        currentUser = savedUser;
+                        loadUserData(savedUser);
+                        document.getElementById('authScreen').classList.add('hidden');
+                        document.getElementById('mainApp').classList.remove('hidden');
+                        document.getElementById('username').textContent = savedUser;
+                        document.getElementById('userEmail').textContent = users[savedUser].email;
+                        updateFileList();
+                        updateStats();
+                    }
+                }
+            }
+            
+            // Drag and drop
+            const uploadView = document.getElementById('uploadView');
+            uploadView.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.currentTarget.classList.add('bg-green-50');
+            });
+            uploadView.addEventListener('dragleave', (e) => {
+                e.currentTarget.classList.remove('bg-green-50');
+            });
+            uploadView.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.currentTarget.classList.remove('bg-green-50');
+                handleFileSelect({ target: { files: e.dataTransfer.files } });
+            });
+            // Context menu
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#contextMenu')) {
+                    document.getElementById('contextMenu').classList.add('hidden');
+                }
+            });
+        });
+        // File operations
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            const uploadProgress = document.getElementById('uploadProgress');
+            uploadProgress.innerHTML = '';
+            files.forEach(file => {
+                // Brak limitu przestrzeni - usunięto sprawdzanie
+                const progressItem = document.createElement('div');
+                progressItem.className = 'bg-gray-100 bg-opacity-80 p-3 rounded';
+                progressItem.innerHTML = `
+                    <div class="flex justify-between mb-1">
+                        <span class="text-sm">${file.name}</span>
+                        <span class="text-sm">${formatFileSize(file.size)}</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="progress-bar bg-green-600 h-2 rounded-full" style="width: 0%"></div>
+                    </div>
+                `;
+                uploadProgress.appendChild(progressItem);
+                // Simulate upload
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 30;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        addFileToSystem(file);
+                        setTimeout(() => {
+                            progressItem.remove();
+                            showView('files');
+                        }, 500);
+                    }
+                    progressItem.querySelector('.progress-bar').style.width = progress + '%';
+                }, 200);
+            });
+        }
+        function addFileToSystem(file) {
+            const path = getCurrentFolder();
+            if (!path.children) path.children = {};
+            
+            // Konwertuj plik do base64 aby zachować go w localStorage
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                path.children[file.name] = {
+                    type: 'file',
+                    size: file.size,
+                    modified: new Date().toISOString(),
+                    mimeType: file.type || 'application/octet-stream',
+                    content: e.target.result, // Zapisz jako base64
+                    originalName: file.name
+                };
+                
+                totalStorage += file.size;
+                stats.uploads++;
+                saveToLocalStorage();
+                updateFileList();
+                updateStats();
+            };
+            reader.readAsDataURL(file);
+        }
+        function getCurrentFolder() {
+            const parts = currentPath.split('/').filter(p => p);
+            let current = fileSystem['/'];
+            for (const part of parts) {
+                current = current.children[part];
+            }
+            return current;
+        }
+        function navigateToFolder(path) {
+            if (path === '/') {
+                currentPath = '/';
+            } else if (path.startsWith('/')) {
+                // navigation by full path from breadcrumb
+                currentPath = path;
+            } else {
+                const folder = getCurrentFolder().children[path];
+                if (folder && folder.type === 'folder') {
+                    currentPath = currentPath === '/' ? '/' + path : currentPath + '/' + path;
+                }
+            }
+            updateBreadcrumb();
+            updateFileList();
+        }
+        function updateBreadcrumb() {
+            const breadcrumb = document.getElementById('breadcrumb');
+            const parts = currentPath.split('/').filter(p => p);
+            
+            let html = `<span class="breadcrumb cursor-pointer hover:text-green-600" onclick="navigateToFolder('/')">
+                <i class="fas fa-home"></i> Główny
+            </span>`;
+            
+            let path = '';
+            parts.forEach((part, index) => {
+                path += '/' + part;
+                html += `<span class="breadcrumb cursor-pointer hover:text-green-600" onclick="navigateToFolder('${path}')">${part}</span>`;
+            });
+            
+            breadcrumb.innerHTML = html;
+        }
+        function createNewFolder() {
+            const name = prompt('Nazwa nowego folderu:');
+            if (name) {
+                const path = getCurrentFolder();
+                if (!path.children) path.children = {};
+                
+                if (path.children[name]) {
+                    alert('Folder o tej nazwie już istnieje!');
+                    return;
+                }
+                
+                path.children[name] = {
+                    type: 'folder',
+                    children: {},
+                    created: new Date().toISOString()
+                };
+                
+                saveToLocalStorage();
+                updateFileList();
+                updateStats();
+            }
+        }
+        function updateFileList() {
+            const fileList = document.getElementById('fileList');
+            const folder = getCurrentFolder();
+            
+            if (!folder.children || Object.keys(folder.children).length === 0) {
+                fileList.innerHTML = '<p class="text-gray-500 text-center py-8">Brak plików w tym folderze</p>';
+                return;
+            }
+            
+            let html = '';
+            const items = Object.entries(folder.children);
+            
+            if (viewMode === 'list') {
+                fileList.className = 'space-y-2';
+                items.forEach(([name, item]) => {
+                    const icon = item.type === 'folder' ? 
+                        '<i class="fas fa-folder folder-icon text-2xl"></i>' : 
+                        getFileIcon(name);
+                    
+                    html += `
+                        <div class="flex items-center p-3 hover:bg-gray-50 rounded cursor-pointer border border-gray-200 bg-white bg-opacity-70" 
+                             oncontextmenu="showContextMenu(event, '${name}')"
+                             ondblclick="${item.type === 'folder' ? `navigateToFolder('${name}')` : `downloadFile('${name}')`}">
+                            <div class="mr-3">${icon}</div>
+                            <div class="flex-1">
+                                <p class="font-medium">${name}</p>
+                                <p class="text-sm text-gray-500">
+                                    ${item.type === 'file' ? formatFileSize(item.size) : 'Folder'}
+                                    ${item.modified ? ' • ' + formatDate(item.modified) : ''}
+                                </p>
+                            </div>
+                            <div class="flex space-x-2">
+                                ${item.type === 'file' ? `
+                                    <button onclick="downloadFile('${name}')" class="p-2 hover:bg-gray-200 rounded">
+                                        <i class="fas fa-download text-gray-600"></i>
+                                    </button>
+                                ` : ''}
+                                <button onclick="shareFile('${name}')" class="p-2 hover:bg-gray-200 rounded">
+                                    <i class="fas fa-share text-gray-600"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                fileList.className = 'grid grid-cols-2 md:grid-cols-4 gap-4';
+                items.forEach(([name, item]) => {
+                    const icon = item.type === 'folder' ? 
+                        '<i class="fas fa-folder folder-icon text-5xl"></i>' : 
+                        getFileIcon(name, true);
+                    
+                    html += `
+                        <div class="p-4 hover:bg-gray-50 rounded cursor-pointer border border-gray-200 bg-white bg-opacity-70 text-center" 
+                             oncontextmenu="showContextMenu(event, '${name}')"
+                             ondblclick="${item.type === 'folder' ? `navigateToFolder('${name}')` : `downloadFile('${name}')`}">
+                            <div class="mb-2">${icon}</div>
+                            <p class="text-sm font-medium truncate">${name}</p>
+                            <p class="text-xs text-gray-500">
+                                ${item.type === 'file' ? formatFileSize(item.size) : 'Folder'}
+                            </p>
+                        </div>
+                    `;
+                });
+            }
+            
+            fileList.innerHTML = html;
+        }
+        function getFileIcon(filename, large = false) {
+            const size = large ? 'text-5xl' : 'text-2xl';
+            const ext = filename.split('.').pop().toLowerCase();
+            
+            const icons = {
+                'pdf': `<i class="fas fa-file-pdf text-red-600 ${size}"></i>`,
+                'doc': `<i class="fas fa-file-word text-blue-600 ${size}"></i>`,
+                'docx': `<i class="fas fa-file-word text-blue-600 ${size}"></i>`,
+                'xls': `<i class="fas fa-file-excel text-green-600 ${size}"></i>`,
+                'xlsx': `<i class="fas fa-file-excel text-green-600 ${size}"></i>`,
+                'ppt': `<i class="fas fa-file-powerpoint text-orange-600 ${size}"></i>`,
+                'pptx': `<i class="fas fa-file-powerpoint text-orange-600 ${size}"></i>`,
+                'jpg': `<i class="fas fa-file-image text-purple-600 ${size}"></i>`,
+                'jpeg': `<i class="fas fa-file-image text-purple-600 ${size}"></i>`,
+                'png': `<i class="fas fa-file-image text-purple-600 ${size}"></i>`,
+                'gif': `<i class="fas fa-file-image text-purple-600 ${size}"></i>`,
+                'mp4': `<i class="fas fa-file-video text-pink-600 ${size}"></i>`,
+                'avi': `<i class="fas fa-file-video text-pink-600 ${size}"></i>`,
+                'mp3': `<i class="fas fa-file-audio text-indigo-600 ${size}"></i>`,
+                'wav': `<i class="fas fa-file-audio text-indigo-600 ${size}"></i>`,
+                'zip': `<i class="fas fa-file-archive text-yellow-600 ${size}"></i>`,
+                'rar': `<i class="fas fa-file-archive text-yellow-600 ${size}"></i>`,
+                'txt': `<i class="fas fa-file-alt text-gray-600 ${size}"></i>`,
+            };
+            
+            return icons[ext] || `<i class="fas fa-file file-icon ${size}"></i>`;
+        }
+        function showContextMenu(event, filename) {
+            event.preventDefault();
+            selectedFile = filename;
+            const menu = document.getElementById('contextMenu');
+            menu.style.left = event.pageX + 'px';
+            menu.style.top = event.pageY + 'px';
+            menu.classList.remove('hidden');
+        }
+        function downloadFile(filename) {
+            const file = filename || selectedFile;
+            if (!file) return;
+            
+            const fileData = getCurrentFolder().children[file];
+            if (fileData.type === 'file') {
+                const a = document.createElement('a');
+                a.href = fileData.content || '#';
+                a.download = file;
+                a.click();
+                stats.downloads++;
+                updateStats();
+                saveToLocalStorage();
+            }
+            document.getElementById('contextMenu').classList.add('hidden');
+        }
+        function shareFile(filename) {
+            const file = filename || selectedFile;
+            if (!file) return;
+            
+            const shareId = Math.random().toString(36).substr(2, 9);
+            const shareLink = `${window.location.origin}/#/share/${shareId}`;
+            
+            sharedFiles.push({
+                id: shareId,
+                name: file,
+                path: currentPath,
+                sharedDate: new Date().toISOString()
+            });
+            
+            document.getElementById('shareLink').value = shareLink;
+            document.getElementById('shareModal').classList.add('active');
+            document.getElementById('contextMenu').classList.add('hidden');
+            
+            saveToLocalStorage();
+            updateSharedList();
+        }
+        function copyShareLink(id) {
+            if (id) {
+                const item = sharedFiles.find(s => s.id === id);
+                if (!item) return;
+                const link = `${window.location.origin}/#/share/${item.id}`;
+                navigator.clipboard.writeText(link).then(() => {
+                    alert('Link skopiowany do schowka!');
+                });
+                return;
+            }
+            const shareLink = document.getElementById('shareLink');
+            shareLink.select();
+            document.execCommand('copy');
+            alert('Link skopiowany do schowka!');
+        }
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('active');
+        }
+        function renameFile() {
+            if (!selectedFile) return;
+            
+            const newName = prompt('Nowa nazwa:', selectedFile);
+            if (newName && newName !== selectedFile) {
+                const folder = getCurrentFolder();
+                folder.children[newName] = folder.children[selectedFile];
+                delete folder.children[selectedFile];
+                saveToLocalStorage();
+                updateFileList();
+            }
+            document.getElementById('contextMenu').classList.add('hidden');
+        }
+        function moveToTrash() {
+            if (!selectedFile) return;
+            
+            const folder = getCurrentFolder();
+            const file = folder.children[selectedFile];
+            
+            trash.push({
+                name: selectedFile,
+                data: file,
+                deletedDate: new Date().toISOString(),
+                originalPath: currentPath
+            });
+            
+            if (file.type === 'file') {
+                totalStorage -= file.size;
+            }
+            
+            delete folder.children[selectedFile];
+            saveToLocalStorage();
+            updateFileList();
+            updateStats();
+            updateTrashList();
+            document.getElementById('contextMenu').classList.add('hidden');
+        }
+        function updateTrashList() {
+            const trashList = document.getElementById('trashList');
+            
+            if (trash.length === 0) {
+                trashList.innerHTML = '<p class="text-gray-500 text-center py-8">Kosz jest pusty</p>';
+                return;
+            }
+            
+            let html = '';
+            trash.forEach((item, index) => {
+                const icon = item.data.type === 'folder' ? 
+                    '<i class="fas fa-folder folder-icon text-2xl"></i>' : 
+                    getFileIcon(item.name);
+                
+                html += `
+                    <div class="flex items-center p-3 hover:bg-gray-50 rounded border border-gray-200 bg-white bg-opacity-70">
+                        <div class="mr-3">${icon}</div>
+                        <div class="flex-1">
+                            <p class="font-medium">${item.name}</p>
+                            <p class="text-sm text-gray-500">
+                                Usunięto: ${formatDate(item.deletedDate)}
+                            </p>
+                        </div>
+                        <button onclick="restoreFromTrash(${index})" class="p-2 hover:bg-gray-200 rounded mr-2">
+                            <i class="fas fa-undo text-green-600"></i>
+                        </button>
+                        <button onclick="deleteFromTrash(${index})" class="p-2 hover:bg-gray-200 rounded">
+                            <i class="fas fa-times text-red-600"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            
+            trashList.innerHTML = html;
+        }
+        function restoreFromTrash(index) {
+            const item = trash[index];
+            const parts = item.originalPath.split('/').filter(p => p);
+            let current = fileSystem['/'];
+            
+            for (const part of parts) {
+                if (!current.children[part]) {
+                    current.children[part] = { type: 'folder', children: {} };
+                }
+                current = current.children[part];
+            }
+            
+            if (!current.children) current.children = {};
+            current.children[item.name] = item.data;
+            
+            if (item.data.type === 'file') {
+                totalStorage += item.data.size;
+            }
+            
+            trash.splice(index, 1);
+            saveToLocalStorage();
+            updateTrashList();
+            updateFileList();
+            updateStats();
+        }
+        function deleteFromTrash(index) {
+            if (confirm('Czy na pewno chcesz trwale usunąć ten element?')) {
+                trash.splice(index, 1);
+                saveToLocalStorage();
+                updateTrashList();
+            }
+        }
+        function emptyTrash() {
+            if (confirm('Czy na pewno chcesz opróżnić kosz? Ta operacja jest nieodwracalna!')) {
+                trash = [];
+                saveToLocalStorage();
+                updateTrashList();
+            }
+        }
+        function updateSharedList() {
+            const sharedList = document.getElementById('sharedList');
+            
+            if (sharedFiles.length === 0) {
+                sharedList.innerHTML = '<p class="text-gray-500 text-center py-8">Brak udostępnionych plików</p>';
+                return;
+            }
+            
+            let html = '';
+            sharedFiles.forEach((item, index) => {
+                html += `
+                    <div class="flex items-center p-3 hover:bg-gray-50 rounded border border-gray-200 bg-white bg-opacity-70">
+                        <div class="mr-3">${getFileIcon(item.name)}</div>
+                        <div class="flex-1">
+                            <p class="font-medium">${item.name}</p>
+                            <p class="text-sm text-gray-500">
+                                Udostępniono: ${formatDate(item.sharedDate)}
+                            </p>
+                        </div>
+                        <button onclick="copyShareLink('${item.id}')" class="p-2 hover:bg-gray-200 rounded mr-2">
+                            <i class="fas fa-copy text-blue-600"></i>
+                        </button>
+                        <button onclick="removeShare(${index})" class="p-2 hover:bg-gray-200 rounded">
+                            <i class="fas fa-times text-red-600"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            
+            sharedList.innerHTML = html;
+        }
+        function removeShare(index) {
+            sharedFiles.splice(index, 1);
+            saveToLocalStorage();
+            updateSharedList();
+        }
+        // View management
+        function showView(view) {
+            const views = ['files', 'upload', 'shared', 'trash'];
+            views.forEach(v => {
+                const element = document.getElementById(v + 'View');
+                if (v === view) {
+                    element.classList.remove('hidden');
+                } else {
+                    element.classList.add('hidden');
+                }
+            });
+            
+            if (view === 'shared') {
+                updateSharedList();
+            } else if (view === 'trash') {
+                updateTrashList();
+            }
+        }
+        function setViewMode(mode) {
+            viewMode = mode;
+            updateFileList();
+        }
+        function showUserMenu() {
+            const username = prompt('Wprowadź nazwę użytkownika:', document.getElementById('username').textContent);
+            if (username) {
+                document.getElementById('username').textContent = username;
+                localStorage.setItem('chomikUsername', username);
+            }
+        }
+        // Utility functions
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('pl-PL') + ' ' + date.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+        }
+        function updateStats() {
+            // Count files and folders
+            let fileCount = 0;
+            let folderCount = 0;
+            
+            function countItems(folder) {
+                if (folder.children) {
+                    Object.values(folder.children).forEach(item => {
+                        if (item.type === 'file') {
+                            fileCount++;
+                        } else {
+                            folderCount++;
+                            countItems(item);
+                        }
+                    });
+                }
+            }
+            
+            countItems(fileSystem['/']);
+            
+            document.getElementById('fileCount').textContent = fileCount;
+            document.getElementById('folderCount').textContent = folderCount;
+            document.getElementById('downloadCount').textContent = stats.downloads;
+            document.getElementById('storageInfo').textContent = 
+                `${formatFileSize(totalStorage)} (bez limitu)`;
+        }
+        // Local storage
+        function saveToLocalStorage() {
+            if (currentUser) {
+                saveUserData(currentUser);
+            }
+        }
+        function loadFromLocalStorage() {
+            // This function is now replaced by loadUserData
+            // kept for compatibility
+        }
+    </script>
+</body>
+</html>
